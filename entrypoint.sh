@@ -50,7 +50,7 @@ cat > /tmp/nginx.conf <<EOF
 # its worker to user "nginx" (uid 100) and dies chowning temp dirs
 # to it; "user root" keeps the worker as the master user instead.
 # Every path nginx writes to must live under /tmp.
-user root;
+# non-root container user: no user directive, worker runs as master uid
 worker_processes 1;
 pid /tmp/nginx.pid;
 error_log /dev/stderr warn;
@@ -137,5 +137,6 @@ while kill -0 "${XRAY_PID}" 2>/dev/null && kill -0 "${NGINX_PID}" 2>/dev/null; d
 done
 
 echo "ERROR: xray, nginx or cloudflared exited; shutting down." >&2
+echo "xray alive: $(kill -0 ${XRAY_PID} 2>/dev/null && echo yes || echo no) nginx alive: $(kill -0 ${NGINX_PID} 2>/dev/null && echo yes || echo no)" >&2
 kill "${XRAY_PID}" "${NGINX_PID}" ${CF_PID} 2>/dev/null || true
 exit 1
